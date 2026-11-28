@@ -114,7 +114,7 @@ function Shell() {
     return (
       <div className="splash">
         <div className="splash__mark">
-          <span>LEVEL</span>
+          <span>LEVELING</span>
           <span>UP</span>
         </div>
         <Loading label="Opening your status window" />
@@ -126,7 +126,7 @@ function Shell() {
       <div className="auth-screen">
         <div className="auth-card">
           <div className="splash__mark">
-            <span>LEVEL</span>
+            <span>LEVELING</span>
             <span>UP</span>
           </div>
           <span className="eyebrow">Personal fitness system</span>
@@ -159,7 +159,7 @@ function Shell() {
     return (
       <div className="splash">
         <div className="splash__mark">
-          <span>LEVEL</span>
+          <span>LEVELING</span>
           <span>UP</span>
         </div>
         {error ? (
