@@ -52,7 +52,7 @@ export const ACHIEVEMENTS: (AchievementDef & { test: (stats: FitnessStats) => bo
   {
     id: 'first-workout',
     name: 'First Step',
-    description: 'Complete your first LEVEL UP workout.',
+    description: 'Complete your first Solo Leveling workout.',
     category: 'consistency',
     xp: 50,
     test: (s) => s.workouts >= 1,

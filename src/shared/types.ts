@@ -1,4 +1,4 @@
-/** Shared domain + API types for LEVEL UP. Used by the Worker and the browser. */
+/** Shared domain + API types for Solo Leveling. Used by the Worker and the browser. */
 
 export type Pathway = 'upper' | 'lower' | 'core' | 'skill' | 'mobility'
 

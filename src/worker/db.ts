@@ -5,7 +5,7 @@ import type { FreebuffUser } from '@freebuff/auth'
 import type { JournalEntry, Measurement, Profile, Schedule, SetLog, SkillState, WorkoutSession } from '../shared/types'
 
 /**
- * LEVEL UP schema. All tables are scoped by the authenticated user's `sub`.
+ * Solo Leveling schema. All tables are scoped by the authenticated user's `sub`.
  * Schema creation is idempotent; additive changes are appended deliberately.
  */
 const schema = [

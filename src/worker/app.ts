@@ -892,7 +892,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
         db.prepare('SELECT * FROM measurements WHERE owner_sub = ?').bind(sub).all(),
         db.prepare('SELECT * FROM xp_events WHERE owner_sub = ? ORDER BY created_at').bind(sub).all(),
       ])
-    c.header('Content-Disposition', 'attachment; filename="level-up-export.json"')
+          c.header('Content-Disposition', 'attachment; filename="solo-leveling-export.json"')
     return c.json({
       exportedAt: new Date().toISOString(),
       profile: profile.results,
@@ -914,7 +914,7 @@ export function createApp(authenticate: Authenticate = currentUser) {
       : c.env.ASSETS.fetch(c.req.raw),
   )
   app.onError((error, c) => {
-    console.error('LEVEL UP API error', error)
+    console.error('Solo Leveling API error', error)
     return c.json({ error: 'Something went wrong. Please try again.' }, 500)
   })
   return app

@@ -45,7 +45,7 @@ export default function App() {
         if (current.user) await refresh(true)
       } catch (err) {
         if (live) {
-          setError(err instanceof Error ? err.message : 'Could not reach LEVEL UP.')
+          setError(err instanceof Error ? err.message : 'Could not reach Solo Leveling.')
           setLoading(false)
         }
       } finally {
@@ -205,7 +205,7 @@ function Shell() {
             <Icon name="bolt" size={18} />
           </span>
           <span className="brand__word">
-            LEVEL<span>UP</span>
+            SOLO<span>LEVELING</span>
           </span>
         </a>
 
@@ -264,7 +264,7 @@ function Shell() {
             }}
           >
             <span className="brand__word">
-              LEVEL<span>UP</span>
+              SOLO<span>LEVELING</span>
             </span>
           </a>
           <div className="row">

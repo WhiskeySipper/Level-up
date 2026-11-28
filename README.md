@@ -1,4 +1,4 @@
-# LEVEL UP
+# Solo Leveling
 
 A long-term personal fitness system for bodyweight training at home. It combines a serious
 training log with a conservative progression engine, five development pathways, recovery

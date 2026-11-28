@@ -134,14 +134,14 @@ export function SettingsView({ data }: { data: Bootstrap }) {
             <li>Recovery ratings are self-reported, not medical assessments.</li>
           </ul>
           <Notice tone="warn" title="Not medical advice">
-            LEVEL UP is a training and journaling tool. It cannot diagnose injuries or replace a
+            Solo Leveling is a training and journaling tool. It cannot diagnose injuries or replace a
             physiotherapist, doctor or qualified coach. If something hurts persistently, stop and seek
             professional advice.
           </Notice>
         </Panel>
       </div>
 
-      <Panel eyebrow="About" title="LEVEL UP">
+      <Panel eyebrow="About" title="Solo Leveling">
         <p className="muted max-copy">
           A long-term personal fitness platform built around five connected pathways: upper-body
           development, lower-body strength, core control, calisthenics skills, and mobility & posture.
