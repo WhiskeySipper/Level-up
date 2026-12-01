@@ -7,6 +7,7 @@ import { api, withUserTime } from './lib'
 import { AchievementsView } from './pages/Achievements'
 import { CalendarView } from './pages/Calendar'
 import { DashboardView } from './pages/Dashboard'
+import { FigureGalleryView } from './pages/FigureGallery'
 import { JournalView } from './pages/Journal'
 import { LibraryView } from './pages/Library'
 import { PathwaysView } from './pages/Pathways'
@@ -192,6 +193,8 @@ function Shell() {
         return <AchievementsView data={data} />
       case '/settings':
         return <SettingsView data={data} />
+      case '/dev/figures':
+        return import.meta.env.DEV ? <FigureGalleryView /> : <DashboardView data={data} />
       default:
         return <DashboardView data={data} />
     }

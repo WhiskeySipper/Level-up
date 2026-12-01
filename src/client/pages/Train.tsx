@@ -10,8 +10,8 @@ import type {
   SkillView,
   WorkoutSession,
 } from '../../shared/types'
+import { ExerciseFigure, ExercisePreview } from '../components/ExerciseFigure'
 import { Icon } from '../components/icons'
-import { PoseGlyph } from '../components/PoseGlyph'
 import {
   Button,
   Chip,
@@ -621,6 +621,14 @@ function WorkoutMode({
           )}
         </div>
 
+        <ExerciseFigure
+          exerciseId={exercise.id}
+          size="md"
+          controls
+          label={exercise.name}
+          className="workout__figure"
+        />
+
         <div className="workout__target">
           <div>
             <span className="eyebrow">Target</span>
@@ -806,7 +814,7 @@ function WorkoutMode({
 
       <Modal open={modal === 'technique'} onClose={() => setModal(null)} title={exercise.name} eyebrow="Form guide">
         <div className="technique">
-          <PoseGlyph category={exercise.category} label={`${exercise.name} position illustration`} size="sm" />
+          <ExercisePreview exercise={exercise} size="sm" controls />
           <div>
             <span className="eyebrow">Starting position</span>
             <p>{exercise.startingPosition}</p>

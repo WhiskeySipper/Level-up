@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { PATHWAYS, PATHWAY_ORDER, exerciseById } from '../../shared/catalog'
 import type { Analytics, Bootstrap, Pathway, SkillView } from '../../shared/types'
 import { BarChart, LineChart } from '../components/charts'
+import { ExerciseFigure } from '../components/ExerciseFigure'
 import { Icon } from '../components/icons'
 import {
   Button,
@@ -202,6 +203,12 @@ export function PathwaysView({ data }: { data: Bootstrap }) {
                   {isOpen && (
                     <div className="skill-card__body">
                       <div className="skill-cols">
+                        <ExerciseFigure
+                          exerciseId={view.currentExercise.id}
+                          size="sm"
+                          controls
+                          label={view.currentExercise.name}
+                        />
                         <div>
                           <span className="eyebrow">Recommendation</span>
                           <p>{view.recommendation.message}</p>

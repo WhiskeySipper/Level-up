@@ -3328,22 +3328,244 @@ input[type="file"] {
 }
 
 /* ============================ pose glyph ============================ */
-.pose-glyph {
-  width: 240px;
+/* ============================ exercise figures ============================ */
+:root {
+  --figure: var(--accent);
+  --figure-joint: var(--accent-soft);
+  --figure-prop: var(--grey-3);
+  --figure-head: rgba(10, 12, 15, 0.9);
+}
+
+[data-theme="light"] {
+  --figure: var(--accent-deep);
+  --figure-joint: var(--accent);
+  --figure-prop: var(--grey-2);
+  --figure-head: rgba(255, 255, 255, 0.9);
+}
+
+.figure {
+  margin: 0;
+  position: relative;
+  width: 260px;
   max-width: 100%;
   align-self: center;
-  padding: 6px;
+  padding: 8px 8px 4px;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: rgba(0, 0, 0, 0.24);
 }
 
-.pose-glyph--sm {
-  width: 170px;
+.figure--sm {
+  width: 176px;
+  padding: 4px 4px 0;
 }
 
-.pose-glyph svg {
+.figure--lg {
+  width: 100%;
+  max-width: 420px;
+}
+
+.figure__svg {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.figure__limb {
+  fill: none;
+  stroke: var(--figure);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figure__limb--foot {
+  stroke-width: 3.2;
+}
+
+.figure__torso {
+  fill: none;
+  stroke: var(--figure);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figure__torso--shoulders {
+  stroke-width: 4.4;
+}
+
+.figure__head {
+  fill: var(--figure-head);
+  stroke: var(--figure);
+  stroke-width: 3;
+}
+
+.figure__joints {
+  fill: var(--figure-joint);
+}
+
+.figure__controls {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.figure__control {
+  appearance: none;
+  width: 26px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 12, 15, 0.74);
+  color: var(--grey-1);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.figure__control:hover,
+.figure__control:focus-visible {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.figure__note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--grey-2);
+  text-align: center;
+}
+
+.figure-stack {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.figure-fallback {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.figure-fallback p {
+  margin: 0;
+}
+
+/* gallery (development only) */
+.gallery {
+  display: grid;
+  gap: 22px;
+}
+
+.gallery__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chip-toggle {
+  appearance: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--grey-1);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip-toggle.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.gallery__issues {
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 180, 94, 0.4);
+  background: rgba(255, 180, 94, 0.06);
+}
+
+.gallery__issues ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--grey-1);
+}
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.gallery__card {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.gallery__card:hover {
+  border-color: var(--line-strong);
+}
+
+.gallery__card.is-missing {
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+.gallery__figure {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+}
+
+.gallery__figure .figure {
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+}
+
+.gallery__meta {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.gallery__flag {
+  color: var(--warn);
+  font-size: 11px;
+}
+
+.workout__figure {
+  align-self: center;
+}
+
+@media (max-width: 620px) {
+  .figure {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .figure--sm {
+    width: 150px;
+  }
 }
