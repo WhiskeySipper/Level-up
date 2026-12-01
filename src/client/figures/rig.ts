@@ -20,6 +20,9 @@ export const FLOOR_Y = 118
 /** Bone lengths shared by every figure. Ratios stay human and constant. */
 export const BONES = {
   torso: 30,
+  /** The spine is solved as two segments so a rounded or arched back is possible. */
+  torsoLower: 14,
+  torsoUpper: 16,
   neck: 6,
   headRadius: 7,
   shoulderOffset: 5,
@@ -40,7 +43,12 @@ export type ArmPose =
   | { swing: number; elbow?: number }
 
 export type LegPose =
-  | { to: Vec; bend?: number }
+  | {
+      to: Vec
+      bend?: number
+      /** Pin the knee direction from the hip (folded legs read better than pure IK). */
+      kneeAt?: Vec
+    }
   | { swing: number; knee?: number }
 
 export type Pose = {
@@ -50,6 +58,8 @@ export type Pose = {
   pelvis: Vec
   /** Torso rotation in degrees; positive leans toward the facing direction. */
   lean?: number
+  /** Extra bend of the upper torso relative to the lower spine, in degrees. */
+  spine?: number
   /** Extra head tilt in degrees. */
   head?: number
   nearArm?: ArmPose
@@ -61,13 +71,14 @@ export type Pose = {
   farToe?: Vec
 }
 
-export type ResolvedLimb = { to: Vec; bend: number }
+export type ResolvedLimb = { to: Vec; bend: number; kneeAt?: Vec }
 
 export type ResolvedPose = {
   view: View
   facing: Facing
   pelvis: Vec
   lean: number
+  spine: number
   head: number
   nearArm: ResolvedLimb
   farArm: ResolvedLimb
@@ -92,6 +103,8 @@ export type Skeleton = {
   view: View
   facing: Facing
   pelvis: Vec
+  /** Midpoint of the spine, where the two torso segments meet. */
+  mid: Vec
   chest: Vec
   neck: Vec
   head: Vec
@@ -143,29 +156,34 @@ function torsoVector(lean: number, facing: Facing): Vec {
 }
 
 type Anchor = {
+  mid: Vec
   chest: Vec
   lateral: Vec
   shoulder: Record<'near' | 'far', Vec>
   hip: Record<'near' | 'far', Vec>
 }
 
-function anchors(pose: Pick<Pose, 'pelvis' | 'lean' | 'view' | 'facing'>): Anchor {
+function anchors(pose: Pick<Pose, 'pelvis' | 'lean' | 'spine' | 'view' | 'facing'>): Anchor {
   const view = pose.view ?? 'side'
   const facing = pose.facing ?? 1
   const lean = pose.lean ?? 0
-  const up = torsoVector(lean, facing)
-  const chest = add(pose.pelvis, mul(up, BONES.torso))
+  const spine = pose.spine ?? 0
+  const lowerDir = torsoVector(lean, facing)
+  const upperDir = torsoVector(lean + spine, facing)
+  const mid = add(pose.pelvis, mul(lowerDir, BONES.torsoLower))
+  const chest = add(mid, mul(upperDir, BONES.torsoUpper))
   // Front view: shoulders and hips sit either side of the body centre line.
   // Side view: only a small depth offset, so overlapping limbs stay readable.
   const lateral =
     view === 'front'
-      ? rotate({ x: 1, y: 0 }, lean * facing)
+      ? rotate({ x: 1, y: 0 }, (lean + spine) * facing)
       : { x: facing * 1.4, y: 0 }
   const nearSign = view === 'front' ? -1 : 0.5
   const farSign = view === 'front' ? 1 : -0.5
   const shoulderOffset = view === 'front' ? BONES.shoulderOffset : BONES.shoulderOffset * 0.28
   const hipOffset = view === 'front' ? BONES.hipOffset : BONES.hipOffset * 0.22
   return {
+    mid,
     chest,
     lateral,
     shoulder: {
@@ -207,7 +225,7 @@ function resolveLeg(leg: LegPose | undefined, hip: Vec, facing: Facing): Resolve
       bend: -1,
     }
   }
-  if ('to' in leg) return { to: leg.to, bend: leg.bend ?? -1 }
+  if ('to' in leg) return { to: leg.to, bend: leg.bend ?? -1, kneeAt: leg.kneeAt }
   const thighDir = { x: Math.sin(rad(leg.swing)) * facing, y: Math.cos(rad(leg.swing)) }
   const shinDir = rotate(thighDir, leg.knee ?? 3)
   return {
@@ -220,12 +238,13 @@ function resolveLeg(leg: LegPose | undefined, hip: Vec, facing: Facing): Resolve
 export function resolve(pose: Pose): ResolvedPose {
   const view = pose.view ?? 'side'
   const facing = pose.facing ?? 1
-  const a = anchors({ pelvis: pose.pelvis, lean: pose.lean, view, facing })
+  const a = anchors({ pelvis: pose.pelvis, lean: pose.lean, spine: pose.spine, view, facing })
   return {
     view,
     facing,
     pelvis: pose.pelvis,
     lean: pose.lean ?? 0,
+    spine: pose.spine ?? 0,
     head: pose.head ?? 0,
     nearArm: resolveArm(pose.nearArm, a.shoulder.near, facing),
     farArm: resolveArm(pose.farArm, a.shoulder.far, facing),
@@ -237,11 +256,11 @@ export function resolve(pose: Pose): ResolvedPose {
 }
 
 export function solve(resolved: ResolvedPose): Skeleton {
-  const { view, facing, pelvis, lean } = resolved
-  const a = anchors({ pelvis, lean, view, facing })
-  const up = torsoVector(lean, facing)
-  const neck = add(a.chest, mul(up, BONES.neck))
-  const headAngle = lean + resolved.head
+  const { view, facing, pelvis, lean, spine } = resolved
+  const a = anchors({ pelvis, lean, spine, view, facing })
+  const upperDir = torsoVector(lean + spine, facing)
+  const neck = add(a.chest, mul(upperDir, BONES.neck))
+  const headAngle = lean + spine + resolved.head
   const head = add(a.chest, mul(torsoVector(headAngle, facing), BONES.neck + BONES.headRadius + 1.5))
 
   const limbFor = (side: 'near' | 'far'): Limb => {
@@ -253,8 +272,14 @@ export function solve(resolved: ResolvedPose): Skeleton {
     // segment is never drawn longer than its bone.
     const wrist = reachable(shoulder, arm.to, BONES.upperArm + BONES.forearm)
     const elbow = twoBone(shoulder, wrist, BONES.upperArm, BONES.forearm, arm.bend)
-    const ankle = reachable(hip, leg.to, BONES.thigh + BONES.shin)
-    const knee = twoBone(hip, ankle, BONES.thigh, BONES.shin, leg.bend)
+    // A pinned knee keeps the thigh at full length and lets the shin follow the
+    // authored foot target, so a folded leg can be drawn without stretching.
+    const knee = leg.kneeAt
+      ? add(hip, mul(norm(sub(leg.kneeAt, hip)), BONES.thigh))
+      : twoBone(hip, reachable(hip, leg.to, BONES.thigh + BONES.shin), BONES.thigh, BONES.shin, leg.bend)
+    const ankle = leg.kneeAt
+      ? add(knee, mul(norm(sub(leg.to, knee)), BONES.shin))
+      : reachable(hip, leg.to, BONES.thigh + BONES.shin)
     const handDir = norm(sub(wrist, elbow))
     const footDir =
       view === 'front'
@@ -278,6 +303,7 @@ export function solve(resolved: ResolvedPose): Skeleton {
     view,
     facing,
     pelvis,
+    mid: a.mid,
     chest: a.chest,
     neck,
     head,
@@ -305,6 +331,7 @@ export function lerpPose(a: ResolvedPose, b: ResolvedPose, t: number): ResolvedP
   const blend = (p: ResolvedLimb, q: ResolvedLimb): ResolvedLimb => ({
     to: lerpVec(p.to, q.to, t),
     bend: t < 0.5 ? p.bend : q.bend,
+    kneeAt: p.kneeAt && q.kneeAt ? lerpVec(p.kneeAt, q.kneeAt, t) : t < 0.5 ? p.kneeAt : q.kneeAt,
   })
   const blendAngle = (x: number, y: number) => x + (y - x) * t
   return {
@@ -312,6 +339,7 @@ export function lerpPose(a: ResolvedPose, b: ResolvedPose, t: number): ResolvedP
     facing: t < 0.5 ? a.facing : b.facing,
     pelvis: lerpVec(a.pelvis, b.pelvis, t),
     lean: blendAngle(a.lean, b.lean),
+    spine: blendAngle(a.spine, b.spine),
     head: blendAngle(a.head, b.head),
     nearArm: blend(a.nearArm, b.nearArm),
     farArm: blend(a.farArm, b.farArm),
@@ -333,6 +361,6 @@ export function boneLengths(skeleton: Skeleton): number[] {
       dot(sub(limb.ankle, limb.knee)),
     )
   }
-  out.push(dot(sub(skeleton.chest, skeleton.pelvis)))
+  out.push(dot(sub(skeleton.mid, skeleton.pelvis)), dot(sub(skeleton.chest, skeleton.mid)))
   return out
 }

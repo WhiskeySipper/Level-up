@@ -32,9 +32,10 @@ function Step({ x, y, width = 30 }: { x: number; y: number; width?: number }) {
   )
 }
 
-export function Props({ props = [] }: { props?: Prop[] }) {
+export function Props({ props = [], floor = true }: { props?: Prop[]; floor?: boolean }) {
   return (
     <g aria-hidden="true">
+      {floor && (
       <line
         x1={8}
         y1={FLOOR_Y}
@@ -44,6 +45,7 @@ export function Props({ props = [] }: { props?: Prop[] }) {
         strokeWidth={2.4}
         strokeLinecap="round"
       />
+      )}
       {props.map((prop, index) => {
         if (prop.kind === 'floor') return null
         if (prop.kind === 'wall') {

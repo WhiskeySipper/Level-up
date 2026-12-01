@@ -1,5 +1,5 @@
 import type { Prop } from './props'
-import { resolve, type ResolvedPose } from './rig'
+import { VIEW_H, VIEW_W, resolve, type ResolvedPose } from './rig'
 import type { Illustration } from './types'
 import { CORE_ILLUSTRATIONS } from './poses/core'
 import { LOWER_ILLUSTRATIONS } from './poses/lower'
@@ -25,7 +25,19 @@ export type ResolvedIllustration = {
   period: number
   hold: number
   still: boolean
+  floor: boolean
+  viewBox: string
   note?: string
+}
+
+function frameFor(definition: Illustration): string {
+  const zoom = definition.zoom
+  if (!zoom) return `0 0 ${VIEW_W} ${VIEW_H}`
+  const width = VIEW_W / zoom.factor
+  const height = VIEW_H / zoom.factor
+  const x = Math.min(Math.max(zoom.focus.x - width / 2, 0), VIEW_W - width)
+  const y = Math.min(Math.max(zoom.focus.y - height / 2, 0), VIEW_H - height)
+  return `${x.toFixed(1)} ${y.toFixed(1)} ${width.toFixed(1)} ${height.toFixed(1)}`
 }
 
 export const ILLUSTRATIONS: Record<string, ResolvedIllustration> = Object.fromEntries(
@@ -38,6 +50,8 @@ export const ILLUSTRATIONS: Record<string, ResolvedIllustration> = Object.fromEn
       period: definition.period ?? 4.6,
       hold: definition.hold ?? 0.1,
       still: definition.still ?? definition.frames.length === 1,
+      floor: definition.floor ?? true,
+      viewBox: frameFor(definition),
       note: definition.note,
     },
   ]),

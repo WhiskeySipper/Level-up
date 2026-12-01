@@ -21,7 +21,8 @@ function audit(exerciseId: string): string[] {
     BONES.forearm,
     BONES.thigh,
     BONES.shin,
-    BONES.torso,
+    BONES.torsoLower,
+    BONES.torsoUpper,
   ]
   for (const frame of illustration.frames) {
     const skeleton = solve(frame)

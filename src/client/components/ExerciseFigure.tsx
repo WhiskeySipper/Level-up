@@ -64,9 +64,9 @@ function SkeletonPaths({ skeleton }: { skeleton: Skeleton }) {
         />
         <path
           className="figure__torso"
-          d={`M${skeleton.pelvis.x.toFixed(2)} ${skeleton.pelvis.y.toFixed(2)} L${skeleton.chest.x.toFixed(
+          d={`M${skeleton.pelvis.x.toFixed(2)} ${skeleton.pelvis.y.toFixed(2)} L${skeleton.mid.x.toFixed(
             2,
-          )} ${skeleton.chest.y.toFixed(2)}`}
+          )} ${skeleton.mid.y.toFixed(2)} L${skeleton.chest.x.toFixed(2)} ${skeleton.chest.y.toFixed(2)}`}
         />
         <path
           className="figure__torso figure__torso--shoulders"
@@ -88,6 +88,7 @@ function SkeletonPaths({ skeleton }: { skeleton: Skeleton }) {
           transform={`rotate(${skeleton.headAngle.toFixed(1)} ${skeleton.head.x.toFixed(2)} ${skeleton.head.y.toFixed(2)})`}
         />
         <circle className="figure__joints" cx={skeleton.neck.x} cy={skeleton.neck.y} r={1.6} />
+        <circle className="figure__joints" cx={skeleton.mid.x} cy={skeleton.mid.y} r={1.4} />
         <circle className="figure__joints" cx={skeleton.chest.x} cy={skeleton.chest.y} r={1.8} />
         <circle className="figure__joints" cx={skeleton.pelvis.x} cy={skeleton.pelvis.y} r={1.8} />
       </g>
@@ -154,12 +155,12 @@ export function ExerciseFigure({
     <figure className={`figure figure--${size} ${className}`.trim()}>
       <svg
         className="figure__svg"
-        viewBox={VIEW_BOX}
+        viewBox={illustration.viewBox ?? VIEW_BOX}
         role="img"
         aria-label={`${name} demonstration`}
         preserveAspectRatio="xMidYMid meet"
       >
-        <Props props={illustration.props} />
+        <Props props={illustration.props} floor={illustration.floor} />
         <SkeletonPaths skeleton={skeleton} />
       </svg>
       {controls && moving && (
