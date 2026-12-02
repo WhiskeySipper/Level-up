@@ -92,6 +92,10 @@ export default function App() {
   )
 }
 
+function Emblem() {
+  return <img className="emblem" src="/brand-mark.png" alt="" />
+}
+
 function Shell() {
   const { data, session, loading, error, setError, path, navigate, refresh } = useApp()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -115,6 +119,7 @@ function Shell() {
     return (
       <div className="splash">
         <div className="splash__mark">
+          <Emblem />
           <span>LEVELING</span>
           <span>UP</span>
         </div>
@@ -127,6 +132,7 @@ function Shell() {
       <div className="auth-screen">
         <div className="auth-card">
           <div className="splash__mark">
+            <Emblem />
             <span>LEVELING</span>
             <span>UP</span>
           </div>
@@ -160,6 +166,7 @@ function Shell() {
     return (
       <div className="splash">
         <div className="splash__mark">
+          <Emblem />
           <span>LEVELING</span>
           <span>UP</span>
         </div>
@@ -204,7 +211,7 @@ function Shell() {
     <div className={`shell ${focusMode ? 'is-focus' : ''}`}>
       <aside className="sidebar">
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); navigate('/') }}>
-          <img className="brand__mark" src="/brand-mark.png" alt="" width={32} height={32} />
+          <Emblem />
           <span className="brand__word">
             SOLO<span>LEVELING</span>
           </span>
@@ -264,6 +271,7 @@ function Shell() {
               navigate('/')
             }}
           >
+            <Emblem />
             <span className="brand__word">
               SOLO<span>LEVELING</span>
             </span>
