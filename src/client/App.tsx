@@ -204,9 +204,7 @@ function Shell() {
     <div className={`shell ${focusMode ? 'is-focus' : ''}`}>
       <aside className="sidebar">
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); navigate('/') }}>
-          <span className="brand__mark">
-            <Icon name="bolt" size={18} />
-          </span>
+          <img className="brand__mark" src="/brand-mark.png" alt="" width={32} height={32} />
           <span className="brand__word">
             SOLO<span>LEVELING</span>
           </span>
